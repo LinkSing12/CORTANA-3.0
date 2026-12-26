@@ -43,5 +43,6 @@ Send2Trash
 # 3) pytesseract necesita el ejecutable de Tesseract OCR instalado
 #    aparte (https://github.com/UB-Mannheim/tesseract/wiki) solo si
 #    quieres que el click en "Jugar/Play" funcione por OCR además de UIA.
-# 4) Cortana usa un modelo local via Ollama (http://localhost:11434).
-#    Instala Ollama y baja el modelo: ollama pull qwen2.5:7b
+# 4) Eco usa un modelo local con llama.cpp (en engines\llama.cpp). El
+#    instalador (INSTALAR.bat) lo baja solo; Ollama únicamente se usa para
+#    descargar el modelo qwen2.5:7b la primera vez.
