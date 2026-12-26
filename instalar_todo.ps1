@@ -124,7 +124,7 @@ if (Test-Path $modeloVoz) {
 
 # Detector local de la palabra "eco" (Vosk, espanol). Sin esto Eco
 # funciona igual, pero manda a Google todo lo que oye en modo pasivo.
-$carpetaVosk = "dataosk_model"
+$carpetaVosk = "data\vosk_model"
 if (-not (Test-Path $carpetaVosk)) {
     try {
         $zipVosk = Join-Path $env:TEMP "vosk-model-small-es-0.42.zip"
