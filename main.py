@@ -1,15 +1,26 @@
 import ctypes
 import os
+import sys
 import threading
 import time
+
+# Eco arranca con pythonw.exe (sin consola) para no dejar ninguna ventana en
+# la barra de tareas. Sin consola, sys.stdout/err pueden ser None y entonces
+# cualquier print() del programa fallaría — se redirigen a la "nada" ANTES de
+# importar nada que pudiera imprimir al cargarse.
+if sys.stdout is None or sys.stderr is None:
+    try:
+        _nul = open(os.devnull, "w", encoding="utf-8")
+        if sys.stdout is None:
+            sys.stdout = _nul
+        if sys.stderr is None:
+            sys.stderr = _nul
+    except Exception:
+        pass
 
 from core.assistant import Eco
 from interface.window import EcoWindow
 from interface.tray_icon import TrayIcon
-
-
-SW_HIDE = 0
-SW_SHOW = 5
 
 
 # Se guarda el "mutex" mientras el proceso viva: es lo que marca "ya hay un
@@ -40,21 +51,6 @@ def _ya_hay_otra_instancia():
         return ctypes.get_last_error() in (183, 5)
     except Exception:
         return False
-
-
-def _consola_visible(mostrar):
-    """
-    Oculta o muestra la ventana de consola de VERDAD (no solo
-    minimizada) — por eso no aparece en la barra de tareas mientras
-    está oculta. Si no se puede (ej. no hay consola real, como al
-    correr desde algunos IDEs), simplemente no hace nada.
-    """
-    try:
-        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
-        if hwnd:
-            ctypes.windll.user32.ShowWindow(hwnd, SW_SHOW if mostrar else SW_HIDE)
-    except Exception:
-        pass
 
 
 def _salir():
@@ -93,14 +89,15 @@ def main():
     eco_thread.start()
 
     # =====================================================
-    # ÍCONO DE BANDEJA (oculta la consola de la barra de tareas,
-    # deja un ícono para volver a mostrarla cuando haga falta)
+    # ÍCONO DE BANDEJA
+    # Eco corre con pythonw.exe (sin consola), así que no hay ninguna
+    # ventana en la barra de tareas que ocultar: la carita se maneja
+    # sola y aquí solo queda un ícono junto al reloj con la opción de
+    # cerrar Eco del todo. Si faltan pystray/Pillow, Eco igual funciona
+    # por voz, solo sin ese ícono.
     # =====================================================
 
-    tray = TrayIcon(
-        on_toggle_console=_consola_visible,
-        on_exit=_salir,
-    )
+    tray = TrayIcon(on_exit=_salir)
 
     if tray.disponible():
         tray_thread = threading.Thread(
@@ -108,11 +105,6 @@ def main():
             daemon=True
         )
         tray_thread.start()
-
-        # Solo se oculta la consola si de verdad queda el ícono de
-        # bandeja para volver a mostrarla — si faltan pystray/Pillow,
-        # se deja la consola visible para no perder el control.
-        _consola_visible(False)
 
     window.ready()
     window.run()

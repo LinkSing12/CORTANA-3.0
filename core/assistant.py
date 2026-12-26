@@ -1,5 +1,6 @@
 import os
 import re
+import sys
 import time
 import threading
 import subprocess
@@ -337,12 +338,20 @@ class Eco:
             daemon=True
         ).start()
 
+        # Sin consola (Eco arranca con pythonw.exe para no dejar ventana en
+        # la barra de tareas) no hay teclado que leer: sys.stdin es None. En
+        # ese caso no se intenta input() — Eco sigue por voz y por la carita,
+        # y este hilo se queda dormido sin consumir CPU.
+        if sys.stdin is None:
+            threading.Event().wait()
+            return
+
         while True:
 
             try:
                 text = input("> ").strip()
 
-            except (KeyboardInterrupt, EOFError):
+            except (KeyboardInterrupt, EOFError, RuntimeError):
 
                 print()
                 print("ECO CERRADA.")

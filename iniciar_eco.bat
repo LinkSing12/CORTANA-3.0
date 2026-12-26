@@ -21,8 +21,8 @@ if errorlevel 1 (
     exit /b
 )
 
-if not exist ".venv\Scripts\python.exe" (
-    echo No encontre .venv\Scripts\python.exe en esta carpeta.
+if not exist ".venv\Scripts\pythonw.exe" (
+    echo No encontre .venv\Scripts\pythonw.exe en esta carpeta.
     echo Ajusta la ruta en este archivo si tu entorno virtual
     echo se llama distinto o esta en otro lugar.
     pause
@@ -41,7 +41,8 @@ if not errorlevel 1 (
 
 :abrir_eco
 
-REM /min: abre la ventana minimizada en vez de al frente. Puedes
-REM restaurarla desde la barra de tareas si quieres escribir un
-REM comando por texto en vez de decirlo por voz.
-start "Eco" /min ".venv\Scripts\python.exe" main.py
+REM pythonw.exe (no python.exe): arranca SIN ventana de consola, asi que
+REM Eco no deja ningun boton en la barra de tareas. Se maneja por voz y por
+REM la carita; para cerrarla, usa "Salir" en el icono de la bandeja (junto
+REM al reloj) o el Administrador de tareas.
+start "Eco" ".venv\Scripts\pythonw.exe" main.py
